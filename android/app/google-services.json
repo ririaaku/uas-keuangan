@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "191599187010",
+    "project_id": "my-money-026",
+    "storage_bucket": "my-money-026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:191599187010:android:77d516ef5bb511fc8309db",
+        "android_client_info": {
+          "package_name": "com.example.keuangan"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAjzhNyHVuMWt3HkEyA4Y3_hc2JLRg9Dfg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
