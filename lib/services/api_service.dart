@@ -2,12 +2,21 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../config/firebase_config.dart';
 import '../models/transaction_model.dart';
+import 'auth_service.dart';
 
 class ApiService {
   static final List<TransactionModel> demoData = [];
 
-  static CollectionReference<Map<String, dynamic>> get _collection =>
-      FirebaseFirestore.instance.collection('transactions');
+  static CollectionReference<Map<String, dynamic>> get _collection {
+    final uid = AuthService.currentUser?.uid;
+    if (uid == null || uid.isEmpty) {
+      return FirebaseFirestore.instance.collection('transactions');
+    }
+    return FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .collection('transactions');
+  }
 
   // GET: menampilkan semua transaksi
   static Future<List<TransactionModel>> getData() async {

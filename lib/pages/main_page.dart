@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../models/transaction_model.dart';
 import '../services/api_service.dart';
+import '../services/auth_service.dart';
+import '../services/notification_service.dart';
 import '../theme/app_colors.dart';
+import '../widgets/notification_sheet.dart';
 import '../widgets/transaction_form.dart';
 import 'dashboard_page.dart';
 import 'statistics_page.dart';
@@ -76,8 +79,10 @@ class _MainPageState extends State<MainPage> {
     try {
       if (item == null) {
         await ApiService.tambah(result);
+        await NotificationService.notifyTransactionAdded(result);
       } else {
         await ApiService.edit(result);
+        await NotificationService.notifyTransactionUpdated(result);
       }
 
       await loadData();
@@ -128,6 +133,7 @@ class _MainPageState extends State<MainPage> {
 
     try {
       await ApiService.hapus(item.id);
+      await NotificationService.notifyTransactionDeleted(item);
       await loadData();
     } catch (e) {
       if (!mounted) return;
@@ -180,10 +186,61 @@ class _MainPageState extends State<MainPage> {
           ],
         ),
         actions: [
+          ValueListenableBuilder<List<AppNotification>>(
+            valueListenable: NotificationService.notificationsNotifier,
+            builder: (_, items, __) {
+              final unread = items.where((item) => !item.isRead).length;
+              return IconButton(
+                onPressed: () {
+                  NotificationService.markAllAsRead();
+                  showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (_) => const NotificationSheet(),
+                  );
+                },
+                tooltip: 'Notifikasi',
+                icon: Badge(
+                  isLabelVisible: unread > 0,
+                  label: Text('$unread'),
+                  child: const Icon(Icons.notifications_outlined),
+                ),
+              );
+            },
+          ),
           IconButton(
             onPressed: loadData,
             icon: const Icon(Icons.refresh),
             tooltip: 'Muat ulang',
+          ),
+          IconButton(
+            onPressed: () async {
+              final confirm = await showDialog<bool>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text('Keluar akun?'),
+                  content: const Text(
+                    'Apakah kamu yakin ingin keluar dari akun ini?',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text('Batal'),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: const Text('Keluar'),
+                    ),
+                  ],
+                ),
+              );
+              if (confirm == true) {
+                await AuthService.signOut();
+              }
+            },
+            icon: const Icon(Icons.logout),
+            tooltip: 'Keluar',
           ),
         ],
       ),

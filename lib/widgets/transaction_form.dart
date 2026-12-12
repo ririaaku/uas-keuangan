@@ -37,6 +37,7 @@ class _TransactionFormState extends State<TransactionForm> {
 
   final List<String> incomeCategories = [
     'Uang Saku',
+    'Tabungan',
     'Beasiswa',
     'Gaji',
     'Bonus',

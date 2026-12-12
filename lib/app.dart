@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'pages/login_page.dart';
 import 'pages/main_page.dart';
+import 'services/auth_service.dart';
 import 'theme/app_colors.dart';
 
 class MyMoneyApp extends StatelessWidget {
@@ -30,7 +32,24 @@ class MyMoneyApp extends StatelessWidget {
           primary: biruTua,
         ),
       ),
-      home: const MainPage(),
+      home: StreamBuilder<AppUser?>(
+        stream: AuthService.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting &&
+              AuthService.currentUser == null) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          final user = snapshot.data ?? AuthService.currentUser;
+          if (user == null) {
+            return const LoginPage();
+          }
+
+          return const MainPage();
+        },
+      ),
     );
   }
 }

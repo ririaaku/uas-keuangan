@@ -1,5 +1,5 @@
 name: mymoney
-description: Aplikasi pencatatan keuangan mahasiswa dengan Supabase REST API.
+description: Aplikasi pencatatan keuangan mahasiswa dengan Firebase REST API.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -17,6 +17,8 @@ dependencies:
   intl: ^0.20.3
   firebase_core: ^5.2.0
   cloud_firestore: ^7.2.0
+  firebase_auth: ^7.1.0
+  flutter_local_notifications: ^23.0.4
 
 dev_dependencies:
   flutter_test:
