@@ -109,8 +109,12 @@ class AuthService {
     }
 
     if (normalizedName.isNotEmpty) {
-      await user.updateDisplayName(normalizedName);
-      await user.reload();
+      try {
+        await user.updateDisplayName(normalizedName);
+        await user.reload();
+      } catch (_) {
+        // Tetap lanjutkan meskipun pembaruan displayName gagal.
+      }
     }
 
     final refreshed = FirebaseAuth.instance.currentUser ?? user;
@@ -133,8 +137,9 @@ class AuthService {
   }
 
   static String formatError(Object error) {
-    if (error is FirebaseAuthException) {
-      switch (error.code) {
+    if (error is FirebaseException) {
+      final code = error.code.replaceFirst('auth/', '');
+      switch (code) {
         case 'invalid-email':
           return 'Format email tidak valid.';
         case 'user-not-found':
@@ -147,15 +152,26 @@ class AuthService {
           return 'Kata sandi terlalu lemah (minimal 6 karakter).';
         case 'network-request-failed':
           return 'Koneksi internet bermasalah. Coba lagi.';
+        case 'configuration-not-found':
         case 'operation-not-allowed':
-          return 'Login Email/Password belum diaktifkan di Firebase Console.';
+          return 'Fitur login Email/Password belum diaktifkan di Firebase Console (Authentication → Sign-in method → Email/Password).';
+        case 'unauthorized-domain':
+          return 'Domain ini belum diizinkan di Firebase Authentication (Authorized domains).';
         case 'too-many-requests':
           return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
         default:
-          return error.message ?? 'Terjadi kesalahan autentikasi.';
+          final msg = error.message?.trim();
+          if (msg != null && msg.isNotEmpty && msg != 'Error') {
+            return '$msg ($code)';
+          }
+          return 'Gagal autentikasi ($code). Pastikan Email/Password sudah aktif di Firebase Console.';
       }
     }
 
-    return error.toString().replaceFirst('Exception: ', '');
+    final raw = error.toString().replaceFirst('Exception: ', '').trim();
+    if (raw.isEmpty || raw == 'Error') {
+      return 'Gagal mendaftar/masuk. Pastikan Firebase Authentication (Email/Password) sudah diaktifkan di Firebase Console.';
+    }
+    return raw;
   }
 }
